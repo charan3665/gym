@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gym Tracker">
+<title>Gym Tracker</title>
+
+<!-- Inline SVG app icon as apple-touch-icon -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='80' fill='%230a0a0f'/%3E%3Ctext x='50%25' y='58%25' font-size='300' text-anchor='middle' dominant-baseline='middle'%3E🏋️%3C/text%3E%3C/svg%3E">
+
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --card: #13131a;
+    --accent: #f0c040;
+    --accent2: #ff6b35;
+    --text: #f0ede8;
+    --muted: #777;
+    --border: #222230;
+    --green: #4caf82;
+    --radius: 14px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding-bottom: calc(80px + var(--safe-bot));
+    overscroll-behavior: none;
+  }
+
+  /* STICKY HERO */
+  .hero {
+    background: rgba(10,10,15,0.97);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding: calc(16px + var(--safe-top)) 20px 16px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 38px;
+    letter-spacing: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+
+  .hero-sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .install-btn {
+    background: var(--accent);
+    color: #0a0a0f;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 8px 14px;
+    border-radius: 99px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    display: none;
+  }
+
+  .install-btn.visible { display: block; }
+
+  /* PROGRESS */
+  .progress-wrap { margin-bottom: 4px; }
+
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  .progress-labels strong { color: var(--accent); }
+
+  .progress-bar-bg {
+    background: var(--border);
+    border-radius: 99px;
+    height: 8px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+
+  /* WEEK TABS */
+  .week-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 14px 16px 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .week-tabs::-webkit-scrollbar { display: none; }
+
+  .week-tab {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 7px 18px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .week-tab.active {
+    background: var(--accent);
+    color: #0a0a0f;
+    border-color: var(--accent);
+  }
+
+  /* DAYS */
+  .days-container {
+    padding: 14px 14px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .day-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .day-card.all-done {
+    border-color: var(--green);
+    box-shadow: 0 0 24px rgba(76,175,130,0.12);
+  }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .day-badge {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 1px;
+    line-height: 1;
+    min-width: 44px;
+  }
+
+  .day-info { flex: 1; min-width: 0; }
+
+  .day-title {
+    font-weight: 600;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 3px;
+  }
+
+  .day-quote {
+    font-size: 11px;
+    color: var(--muted);
+    font-style: italic;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .day-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .mini-count { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  .done-badge {
+    background: var(--green);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 99px;
+    letter-spacing: 0.5px;
+    display: none;
+  }
+
+  .day-card.all-done .done-badge { display: inline-block; }
+  .day-card.all-done .mini-count { display: none; }
+
+  .chevron {
+    font-size: 16px;
+    color: var(--muted);
+    transition: transform 0.25s;
+  }
+
+  .day-card.collapsed .chevron { transform: rotate(-90deg); }
+
+  /* EXERCISE LIST */
+  .exercise-list {
+    border-top: 1px solid var(--border);
+    max-height: 2000px;
+    opacity: 1;
+    overflow: hidden;
+    transition: max-height 0.35s ease, opacity 0.25s ease;
+  }
+
+  .day-card.collapsed .exercise-list {
+    max-height: 0;
+    opacity: 0;
+    border-top: none;
+  }
+
+  .exercise-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(34,34,48,0.6);
+    cursor: pointer;
+    transition: background 0.15s;
+    user-select: none;
+  }
+
+  .exercise-row:last-child { border-bottom: none; }
+  .exercise-row:active { background: rgba(240,192,64,0.04); }
+
+  .ex-check {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    transition: all 0.2s;
+    background: transparent;
+    color: #fff;
+  }
+
+  .exercise-row.checked .ex-check {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .ex-name {
+    flex: 1;
+    font-size: 13px;
+    line-height: 1.3;
+    transition: color 0.2s, text-decoration 0.2s;
+  }
+
+  .exercise-row.checked .ex-name {
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-color: rgba(119,119,119,0.4);
+  }
+
+  .ex-meta {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    flex-shrink: 0;
+    line-height: 1.5;
+  }
+
+  /* REST CARD */
+  .rest-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 18px;
+    text-align: center;
+  }
+
+  .rest-icon { font-size: 32px; margin-bottom: 8px; }
+
+  .rest-card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  .rest-card p { font-size: 12px; color: var(--muted); font-style: italic; }
+
+  /* BOTTOM BAR */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    background: rgba(10,10,15,0.97);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    padding: 12px 20px calc(12px + var(--safe-bot));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .reset-btn {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 22px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .reset-btn:active { border-color: var(--accent2); color: var(--accent2); }
+
+  /* INSTALL BANNER */
+  .install-banner {
+    margin: 14px 14px 0;
+    background: linear-gradient(135deg, #1a1a10, #1a1008);
+    border: 1px solid rgba(240,192,64,0.3);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .install-banner.visible { display: flex; }
+
+  .install-banner-text { flex: 1; font-size: 13px; line-height: 1.4; }
+  .install-banner-text strong { color: var(--accent); display: block; margin-bottom: 2px; }
+  .install-banner-text span { color: var(--muted); font-size: 11px; }
+
+  .install-banner-btn {
+    background: var(--accent);
+    color: #0a0a0f;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 9px 16px;
+    border-radius: 99px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .ios-hint {
+    margin: 10px 14px 0;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+    display: none;
+  }
+
+  .ios-hint.visible { display: block; }
+  .ios-hint strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-top">
+    <div>
+      <h1>🏋️ GYM TRACKER</h1>
+      <div class="hero-sub">Thighs · Butt · Belly · Machine-Only</div>
+    </div>
+    <button class="install-btn" id="installBtn" onclick="triggerInstall()">⬇ Install App</button>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-labels">
+      <span id="prog-label">0 / 0 done</span>
+      <strong id="prog-pct">0%</strong>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="prog-fill"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Android install banner -->
+<div class="install-banner" id="installBanner">
+  <div class="install-banner-text">
+    <strong>📲 Install as App</strong>
+    <span>Works offline · Saves progress automatically</span>
+  </div>
+  <button class="install-banner-btn" onclick="triggerInstall()">Install</button>
+</div>
+
+<!-- iOS install hint -->
+<div class="ios-hint" id="iosHint">
+  📲 <strong>Install on iPhone:</strong> Tap the <strong>Share</strong> button (□↑) at the bottom of Safari → tap <strong>"Add to Home Screen"</strong> → tap <strong>Add</strong>. Opens like a real app!
+</div>
+
+<div class="week-tabs" id="weekTabs">
+  <button class="week-tab active" onclick="switchWeek(1,this)">Week 1</button>
+  <button class="week-tab" onclick="switchWeek(2,this)">Week 2</button>
+  <button class="week-tab" onclick="switchWeek(3,this)">Week 3</button>
+  <button class="week-tab" onclick="switchWeek(4,this)">Week 4</button>
+</div>
+
+<div class="days-container" id="daysContainer"></div>
+
+<div class="bottom-bar">
+  <button class="reset-btn" onclick="resetWeek()">↺ Reset Week</button>
+</div>
+
+<script>
+// ── PWA: Manifest injection ──────────────────────────────────────────────────
+const MANIFEST = {
+  name: "Gym Tracker",
+  short_name: "Gym",
+  start_url: "./",
+  display: "standalone",
+  background_color: "#0a0a0f",
+  theme_color: "#0a0a0f",
+  icons: [{
+    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='80' fill='%230a0a0f'/%3E%3Ctext x='50%25' y='58%25' font-size='300' text-anchor='middle' dominant-baseline='middle'%3E🏋️%3C/text%3E%3C/svg%3E",
+    sizes: "512x512",
+    type: "image/svg+xml",
+    purpose: "any maskable"
+  }]
+};
+const manifestBlob = new Blob([JSON.stringify(MANIFEST)], { type: 'application/json' });
+const manifestUrl = URL.createObjectURL(manifestBlob);
+const manifestLink = document.createElement('link');
+manifestLink.rel = 'manifest';
+manifestLink.href = manifestUrl;
+document.head.appendChild(manifestLink);
+
+// ── Install prompt ────────────────────────────────────────────────────────────
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').classList.add('visible');
+  document.getElementById('installBtn').classList.add('visible');
+});
+
+function triggerInstall() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      document.getElementById('installBanner').classList.remove('visible');
+      document.getElementById('installBtn').classList.remove('visible');
+    });
+  }
+}
+
+// Show iOS hint if on Safari iOS and not already installed
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone = window.navigator.standalone === true;
+const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+if (isIOS && !isStandalone && isSafari) {
+  document.getElementById('iosHint').classList.add('visible');
+}
+
+// ── DATA ─────────────────────────────────────────────────────────────────────
+const DAYS = [
+  {
+    badge: "D1", color: "#4a9eff",
+    title: "Lower Body Machines",
+    quote: '"Pain is temporary. The results are permanent. Squat like you mean it."',
+    exercises: [
+      { name: "Leg Press", sets: "4 sets", reps: "15 reps" },
+      { name: "Leg Extension", sets: "3 sets", reps: "15 reps" },
+      { name: "Leg Curl (Hamstring)", sets: "3 sets", reps: "15 reps" },
+      { name: "Adductor — Inner Thigh Machine", sets: "3 sets", reps: "20 reps" },
+      { name: "Abductor — Outer Thigh Machine", sets: "3 sets", reps: "20 reps" },
+      { name: "Glute Kickback Machine (each leg)", sets: "3 sets", reps: "15 reps" },
+    ]
+  },
+  {
+    badge: "D2", color: "#4caf82",
+    title: "Cardio Machines",
+    quote: '"Sweat is just fat crying. Keep going until it weeps."',
+    exercises: [
+      { name: "Treadmill — Incline 8–10, Speed 5–6", sets: "—", reps: "20 min" },
+      { name: "Stair Climber", sets: "—", reps: "15 min" },
+      { name: "Stationary Bike — Resistance 7–8", sets: "—", reps: "15 min" },
+    ]
+  },
+  {
+    badge: "D3", color: "#b47fff",
+    title: "Core + Cardio Machines",
+    quote: '"Strong core, strong life. Every rep is a rep closer to the body you want."',
+    exercises: [
+      { name: "Rowing Machine HIIT (1 min hard / 1 min slow)", sets: "10 rounds", reps: "20 min" },
+      { name: "Ab Crunch Machine", sets: "3 sets", reps: "20 reps" },
+      { name: "Torso Rotation Machine (each side)", sets: "3 sets", reps: "20 reps" },
+      { name: "Roman Chair Back Extension", sets: "3 sets", reps: "15 reps" },
+      { name: "Captain's Chair — Knee Raises", sets: "3 sets", reps: "15 reps" },
+    ]
+  },
+  {
+    badge: "D4", color: "#f0c040",
+    title: "Lower Body + Cardio Combo",
+    quote: '"Your legs carry you everywhere. Give them the training they deserve."',
+    exercises: [
+      { name: "Sumo Leg Press — Feet Wide & High", sets: "4 sets", reps: "15 reps" },
+      { name: "Glute Kickback Machine (each leg)", sets: "4 sets", reps: "15 reps" },
+      { name: "Adductor Machine", sets: "3 sets", reps: "20 reps" },
+      { name: "Abductor Machine", sets: "3 sets", reps: "20 reps" },
+      { name: "Leg Curl", sets: "3 sets", reps: "15 reps" },
+      { name: "Stair Climber — Finish Strong", sets: "—", reps: "20 min" },
+    ]
+  },
+  {
+    badge: "D5", color: "#ff6b35",
+    title: "HIIT Cardio — Hardest Day",
+    quote: '"This is the day that changes everything. Attack it."',
+    exercises: [
+      { name: "Stair Climber — Push Hard", sets: "—", reps: "15 min" },
+      { name: "Rowing Machine — Sprint Intervals", sets: "—", reps: "15 min" },
+      { name: "Treadmill — Incline Sprints", sets: "—", reps: "15 min" },
+    ]
+  },
+  {
+    badge: "D6", color: "#ff8fab",
+    title: "Core + Lower Body",
+    quote: '"Finish the week like a champion. One more day — make it count."',
+    exercises: [
+      { name: "Leg Press", sets: "3 sets", reps: "15 reps" },
+      { name: "Leg Extension", sets: "3 sets", reps: "15 reps" },
+      { name: "Ab Crunch Machine", sets: "3 sets", reps: "20 reps" },
+      { name: "Torso Rotation Machine (each side)", sets: "3 sets", reps: "20 reps" },
+      { name: "Captain's Chair — Knee Raises", sets: "3 sets", reps: "15 reps" },
+      { name: "Stationary Bike — Cooldown", sets: "—", reps: "15 min" },
+    ]
+  },
+  {
+    badge: "D7", color: "#555",
+    title: "REST DAY",
+    quote: '"Recovery is where results are built. Rest, recharge, come back stronger."',
+    exercises: []
+  }
+];
+
+// ── STATE (localStorage) ──────────────────────────────────────────────────────
+const STORE = 'gym_v1';
+let state = {};
+
+function loadState() {
+  try { state = JSON.parse(localStorage.getItem(STORE)) || {}; } catch(e) { state = {}; }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORE, JSON.stringify(state)); } catch(e) {}
+}
+
+function getChecked(w, d, e) { return !!state[`${w}_${d}_${e}`]; }
+
+function setChecked(w, d, e, val) {
+  const k = `${w}_${d}_${e}`;
+  if (val) state[k] = 1; else delete state[k];
+  saveState();
+}
+
+// ── UI ────────────────────────────────────────────────────────────────────────
+let currentWeek = 1;
+
+function switchWeek(w, btn) {
+  currentWeek = w;
+  document.querySelectorAll('.week-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function render() {
+  const container = document.getElementById('daysContainer');
+  container.innerHTML = '';
+
+  DAYS.forEach((day, di) => {
+    if (day.exercises.length === 0) {
+      const card = document.createElement('div');
+      card.className = 'rest-card';
+      card.innerHTML = `<div class="rest-icon">😴</div><h3>Day 7 — Rest</h3><p>${day.quote}</p>`;
+      container.appendChild(card);
+      return;
+    }
+
+    const total = day.exercises.length;
+    const done = day.exercises.filter((_, ei) => getChecked(currentWeek, di, ei)).length;
+    const allDone = done === total;
+
+    const card = document.createElement('div');
+    card.className = `day-card${allDone ? ' all-done' : ''}`;
+
+    const exRows = day.exercises.map((ex, ei) => {
+      const checked = getChecked(currentWeek, di, ei);
+      return `
+        <div class="exercise-row${checked ? ' checked' : ''}" onclick="toggle(${di},${ei},this)">
+          <div class="ex-check">${checked ? '✓' : ''}</div>
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-meta">${ex.sets}<br>${ex.reps}</div>
+        </div>`;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="day-header" onclick="toggleCollapse(this.parentElement)">
+        <div class="day-badge" style="color:${day.color}">${day.badge}</div>
+        <div class="day-info">
+          <div class="day-title">${day.title}</div>
+          <div class="day-quote">${day.quote}</div>
+        </div>
+        <div class="day-right">
+          <span class="mini-count">${done}/${total}</span>
+          <span class="done-badge">✓ DONE</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="exercise-list">${exRows}</div>`;
+
+    container.appendChild(card);
+  });
+
+  updateProgress();
+}
+
+function toggle(di, ei, row) {
+  const checked = !row.classList.contains('checked');
+  setChecked(currentWeek, di, ei, checked);
+  row.classList.toggle('checked', checked);
+  row.querySelector('.ex-check').textContent = checked ? '✓' : '';
+
+  const card = row.closest('.day-card');
+  const doneCount = card.querySelectorAll('.exercise-row.checked').length;
+  const total = card.querySelectorAll('.exercise-row').length;
+  card.classList.toggle('all-done', doneCount === total);
+  const mc = card.querySelector('.mini-count');
+  if (mc) mc.textContent = `${doneCount}/${total}`;
+
+  updateProgress();
+}
+
+function toggleCollapse(card) { card.classList.toggle('collapsed'); }
+
+function updateProgress() {
+  let total = 0, done = 0;
+  DAYS.forEach((day, di) => {
+    day.exercises.forEach((_, ei) => {
+      total++;
+      if (getChecked(currentWeek, di, ei)) done++;
+    });
+  });
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = `${done} / ${total} done`;
+  document.getElementById('prog-pct').textContent = pct + '%';
+}
+
+function resetWeek() {
+  if (!confirm(`Reset Week ${currentWeek}?`)) return;
+  DAYS.forEach((day, di) => {
+    day.exercises.forEach((_, ei) => delete state[`${currentWeek}_${di}_${ei}`]);
+  });
+  saveState();
+  render();
+}
+
+loadState();
+render();
+</script>
+</body>
+</html>
