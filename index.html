@@ -272,6 +272,15 @@
     user-select: none;
   }
 
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 10px 16px 6px;
+    opacity: 0.85;
+  }
+
   .exercise-row:last-child { border-bottom: none; }
   .exercise-row:active { background: rgba(240,192,64,0.04); }
 
@@ -520,80 +529,154 @@ if (isIOS && !isStandalone && isSafari) {
 const DAYS = [
   {
     badge: "D1", color: "#4a9eff",
-    title: "Lower Body Machines",
-    quote: '"Pain is temporary. The results are permanent. Squat like you mean it."',
-    exercises: [
+    title: "Full Body — Push Focus",
+    quote: '"Every rep is a step closer. Push harder than yesterday."',
+    sections: [
+      { label: "🏃 Cardio Warmup", color: "#4a9eff" },
+      { name: "Treadmill — Incline 8, Speed 5–6", sets: "—", reps: "10 min" },
+      { label: "🦵 Lower Body", color: "#4a9eff" },
       { name: "Leg Press", sets: "4 sets", reps: "15 reps" },
       { name: "Leg Extension", sets: "3 sets", reps: "15 reps" },
       { name: "Leg Curl (Hamstring)", sets: "3 sets", reps: "15 reps" },
       { name: "Adductor — Inner Thigh Machine", sets: "3 sets", reps: "20 reps" },
       { name: "Abductor — Outer Thigh Machine", sets: "3 sets", reps: "20 reps" },
       { name: "Glute Kickback Machine (each leg)", sets: "3 sets", reps: "15 reps" },
+      { label: "💪 Upper Body", color: "#4a9eff" },
+      { name: "Chest Press Machine", sets: "3 sets", reps: "12 reps" },
+      { name: "Shoulder Press Machine", sets: "3 sets", reps: "12 reps" },
+      { name: "Tricep Pushdown Machine", sets: "3 sets", reps: "15 reps" },
+      { label: "🔥 Abs — Finish Strong", color: "#4a9eff" },
+      { name: "Ab Crunch Machine", sets: "3 sets", reps: "20 reps" },
+      { name: "Captain's Chair — Knee Raises", sets: "3 sets", reps: "15 reps" },
     ]
   },
   {
     badge: "D2", color: "#4caf82",
-    title: "Cardio Machines",
-    quote: '"Sweat is just fat crying. Keep going until it weeps."',
-    exercises: [
-      { name: "Treadmill — Incline 8–10, Speed 5–6", sets: "—", reps: "20 min" },
-      { name: "Stair Climber", sets: "—", reps: "15 min" },
-      { name: "Stationary Bike — Resistance 7–8", sets: "—", reps: "15 min" },
+    title: "Full Body — Pull Focus",
+    quote: '"Sweat is fat crying. Keep going until it weeps."',
+    sections: [
+      { label: "🏃 Cardio Warmup", color: "#4caf82" },
+      { name: "Stair Climber", sets: "—", reps: "10 min" },
+      { label: "🦵 Lower Body", color: "#4caf82" },
+      { name: "Sumo Leg Press — Feet Wide & High", sets: "4 sets", reps: "15 reps" },
+      { name: "Leg Curl (Hamstring)", sets: "3 sets", reps: "15 reps" },
+      { name: "Leg Extension", sets: "3 sets", reps: "15 reps" },
+      { name: "Adductor Machine", sets: "3 sets", reps: "20 reps" },
+      { name: "Abductor Machine", sets: "3 sets", reps: "20 reps" },
+      { name: "Glute Kickback Machine (each leg)", sets: "3 sets", reps: "15 reps" },
+      { label: "💪 Upper Body", color: "#4caf82" },
+      { name: "Lat Pulldown Machine", sets: "3 sets", reps: "12 reps" },
+      { name: "Seated Row Machine", sets: "3 sets", reps: "12 reps" },
+      { name: "Bicep Curl Machine", sets: "3 sets", reps: "15 reps" },
+      { label: "🔥 Abs — Finish Strong", color: "#4caf82" },
+      { name: "Torso Rotation Machine (each side)", sets: "3 sets", reps: "20 reps" },
+      { name: "Roman Chair Back Extension", sets: "3 sets", reps: "15 reps" },
     ]
   },
   {
     badge: "D3", color: "#b47fff",
-    title: "Core + Cardio Machines",
-    quote: '"Strong core, strong life. Every rep is a rep closer to the body you want."',
-    exercises: [
-      { name: "Rowing Machine HIIT (1 min hard / 1 min slow)", sets: "10 rounds", reps: "20 min" },
+    title: "Full Body — HIIT Day",
+    quote: '"Strong core, strong life. Every rep counts."',
+    sections: [
+      { label: "🏃 HIIT Cardio — Warmup & Burn", color: "#b47fff" },
+      { name: "Rowing Machine HIIT (1 min hard / 1 min slow)", sets: "8 rounds", reps: "16 min" },
+      { label: "🦵 Lower Body", color: "#b47fff" },
+      { name: "Leg Press", sets: "4 sets", reps: "15 reps" },
+      { name: "Leg Extension", sets: "3 sets", reps: "15 reps" },
+      { name: "Leg Curl (Hamstring)", sets: "3 sets", reps: "15 reps" },
+      { name: "Adductor Machine", sets: "3 sets", reps: "20 reps" },
+      { name: "Abductor Machine", sets: "3 sets", reps: "20 reps" },
+      { name: "Glute Kickback Machine (each leg)", sets: "3 sets", reps: "15 reps" },
+      { label: "💪 Upper Body", color: "#b47fff" },
+      { name: "Pec Fly Machine", sets: "3 sets", reps: "12 reps" },
+      { name: "Rear Delt Machine", sets: "3 sets", reps: "12 reps" },
+      { label: "🔥 Abs — Finish Strong", color: "#b47fff" },
       { name: "Ab Crunch Machine", sets: "3 sets", reps: "20 reps" },
       { name: "Torso Rotation Machine (each side)", sets: "3 sets", reps: "20 reps" },
-      { name: "Roman Chair Back Extension", sets: "3 sets", reps: "15 reps" },
       { name: "Captain's Chair — Knee Raises", sets: "3 sets", reps: "15 reps" },
     ]
   },
   {
     badge: "D4", color: "#f0c040",
-    title: "Lower Body + Cardio Combo",
-    quote: '"Your legs carry you everywhere. Give them the training they deserve."',
-    exercises: [
+    title: "Full Body — Strength Day",
+    quote: '"Your body can do it. It is your mind you have to convince."',
+    sections: [
+      { label: "🏃 Cardio Warmup", color: "#f0c040" },
+      { name: "Stationary Bike — Resistance 7–8", sets: "—", reps: "10 min" },
+      { label: "🦵 Lower Body", color: "#f0c040" },
       { name: "Sumo Leg Press — Feet Wide & High", sets: "4 sets", reps: "15 reps" },
-      { name: "Glute Kickback Machine (each leg)", sets: "4 sets", reps: "15 reps" },
+      { name: "Leg Extension", sets: "3 sets", reps: "15 reps" },
+      { name: "Leg Curl (Hamstring)", sets: "3 sets", reps: "15 reps" },
       { name: "Adductor Machine", sets: "3 sets", reps: "20 reps" },
       { name: "Abductor Machine", sets: "3 sets", reps: "20 reps" },
-      { name: "Leg Curl", sets: "3 sets", reps: "15 reps" },
-      { name: "Stair Climber — Finish Strong", sets: "—", reps: "20 min" },
+      { name: "Glute Kickback Machine (each leg)", sets: "4 sets", reps: "15 reps" },
+      { label: "💪 Upper Body", color: "#f0c040" },
+      { name: "Chest Press Machine", sets: "3 sets", reps: "12 reps" },
+      { name: "Lat Pulldown Machine", sets: "3 sets", reps: "12 reps" },
+      { name: "Shoulder Press Machine", sets: "3 sets", reps: "12 reps" },
+      { label: "🔥 Abs — Finish Strong", color: "#f0c040" },
+      { name: "Captain's Chair — Knee Raises", sets: "3 sets", reps: "15 reps" },
+      { name: "Roman Chair Back Extension", sets: "3 sets", reps: "15 reps" },
+      { name: "Torso Rotation Machine (each side)", sets: "3 sets", reps: "20 reps" },
     ]
   },
   {
     badge: "D5", color: "#ff6b35",
-    title: "HIIT Cardio — Hardest Day",
+    title: "Full Body — Burn Day",
     quote: '"This is the day that changes everything. Attack it."',
-    exercises: [
-      { name: "Stair Climber — Push Hard", sets: "—", reps: "15 min" },
-      { name: "Rowing Machine — Sprint Intervals", sets: "—", reps: "15 min" },
+    sections: [
+      { label: "🏃 HIIT Cardio — Warmup & Burn", color: "#ff6b35" },
       { name: "Treadmill — Incline Sprints", sets: "—", reps: "15 min" },
+      { label: "🦵 Lower Body", color: "#ff6b35" },
+      { name: "Leg Press", sets: "4 sets", reps: "15 reps" },
+      { name: "Leg Extension", sets: "3 sets", reps: "15 reps" },
+      { name: "Leg Curl (Hamstring)", sets: "3 sets", reps: "15 reps" },
+      { name: "Adductor Machine", sets: "3 sets", reps: "20 reps" },
+      { name: "Abductor Machine", sets: "3 sets", reps: "20 reps" },
+      { name: "Glute Kickback Machine (each leg)", sets: "3 sets", reps: "15 reps" },
+      { label: "💪 Upper Body", color: "#ff6b35" },
+      { name: "Seated Row Machine", sets: "3 sets", reps: "12 reps" },
+      { name: "Bicep Curl Machine", sets: "3 sets", reps: "15 reps" },
+      { name: "Tricep Pushdown Machine", sets: "3 sets", reps: "15 reps" },
+      { label: "🔥 Abs — Finish Strong", color: "#ff6b35" },
+      { name: "Ab Crunch Machine", sets: "3 sets", reps: "20 reps" },
+      { name: "Torso Rotation Machine (each side)", sets: "3 sets", reps: "20 reps" },
+      { name: "Captain's Chair — Knee Raises", sets: "3 sets", reps: "15 reps" },
+      { label: "🏃 Cardio Finisher — Burn it Out", color: "#ff6b35" },
+      { name: "Stair Climber — Push Hard", sets: "—", reps: "15 min" },
     ]
   },
   {
     badge: "D6", color: "#ff8fab",
-    title: "Core + Lower Body",
+    title: "Full Body — Tone & Finish",
     quote: '"Finish the week like a champion. One more day — make it count."',
-    exercises: [
-      { name: "Leg Press", sets: "3 sets", reps: "15 reps" },
+    sections: [
+      { label: "🏃 Cardio Warmup", color: "#ff8fab" },
+      { name: "Stationary Bike — Easy Warmup", sets: "—", reps: "10 min" },
+      { label: "🦵 Lower Body", color: "#ff8fab" },
+      { name: "Sumo Leg Press — Feet Wide & High", sets: "3 sets", reps: "15 reps" },
       { name: "Leg Extension", sets: "3 sets", reps: "15 reps" },
+      { name: "Leg Curl (Hamstring)", sets: "3 sets", reps: "15 reps" },
+      { name: "Adductor Machine", sets: "3 sets", reps: "20 reps" },
+      { name: "Abductor Machine", sets: "3 sets", reps: "20 reps" },
+      { name: "Glute Kickback Machine (each leg)", sets: "3 sets", reps: "15 reps" },
+      { label: "💪 Upper Body", color: "#ff8fab" },
+      { name: "Pec Fly Machine", sets: "3 sets", reps: "12 reps" },
+      { name: "Rear Delt Machine", sets: "3 sets", reps: "12 reps" },
+      { name: "Lat Pulldown Machine", sets: "3 sets", reps: "12 reps" },
+      { label: "🔥 Abs — Finish Strong", color: "#ff8fab" },
       { name: "Ab Crunch Machine", sets: "3 sets", reps: "20 reps" },
-      { name: "Torso Rotation Machine (each side)", sets: "3 sets", reps: "20 reps" },
       { name: "Captain's Chair — Knee Raises", sets: "3 sets", reps: "15 reps" },
-      { name: "Stationary Bike — Cooldown", sets: "—", reps: "15 min" },
+      { name: "Roman Chair Back Extension", sets: "3 sets", reps: "15 reps" },
+      { label: "🏃 Cardio Cooldown", color: "#ff8fab" },
+      { name: "Stair Climber — Moderate Pace", sets: "—", reps: "10 min" },
     ]
   },
   {
     badge: "D7", color: "#555",
     title: "REST DAY",
     quote: '"Recovery is where results are built. Rest, recharge, come back stronger."',
-    exercises: []
+    sections: []
   }
 ];
 
@@ -632,7 +715,7 @@ function render() {
   container.innerHTML = '';
 
   DAYS.forEach((day, di) => {
-    if (day.exercises.length === 0) {
+    if (day.sections.length === 0) {
       const card = document.createElement('div');
       card.className = 'rest-card';
       card.innerHTML = `<div class="rest-icon">😴</div><h3>Day 7 — Rest</h3><p>${day.quote}</p>`;
@@ -640,20 +723,27 @@ function render() {
       return;
     }
 
-    const total = day.exercises.length;
-    const done = day.exercises.filter((_, ei) => getChecked(currentWeek, di, ei)).length;
+    // Build flat exercise list with real indices
+    const exercises = day.sections.filter(s => s.name);
+    const total = exercises.length;
+    const done = exercises.filter((ex, ei) => getChecked(currentWeek, di, ei)).length;
     const allDone = done === total;
 
     const card = document.createElement('div');
     card.className = `day-card${allDone ? ' all-done' : ''}`;
 
-    const exRows = day.exercises.map((ex, ei) => {
+    let exIndex = 0;
+    const rows = day.sections.map(item => {
+      if (item.label) {
+        return `<div class="section-label" style="color:${item.color}">${item.label}</div>`;
+      }
+      const ei = exIndex++;
       const checked = getChecked(currentWeek, di, ei);
       return `
         <div class="exercise-row${checked ? ' checked' : ''}" onclick="toggle(${di},${ei},this)">
           <div class="ex-check">${checked ? '✓' : ''}</div>
-          <div class="ex-name">${ex.name}</div>
-          <div class="ex-meta">${ex.sets}<br>${ex.reps}</div>
+          <div class="ex-name">${item.name}</div>
+          <div class="ex-meta">${item.sets}<br>${item.reps}</div>
         </div>`;
     }).join('');
 
@@ -670,7 +760,7 @@ function render() {
           <span class="chevron">▾</span>
         </div>
       </div>
-      <div class="exercise-list">${exRows}</div>`;
+      <div class="exercise-list">${rows}</div>`;
 
     container.appendChild(card);
   });
@@ -699,7 +789,8 @@ function toggleCollapse(card) { card.classList.toggle('collapsed'); }
 function updateProgress() {
   let total = 0, done = 0;
   DAYS.forEach((day, di) => {
-    day.exercises.forEach((_, ei) => {
+    const exercises = (day.sections || []).filter(s => s.name);
+    exercises.forEach((_, ei) => {
       total++;
       if (getChecked(currentWeek, di, ei)) done++;
     });
@@ -713,7 +804,8 @@ function updateProgress() {
 function resetWeek() {
   if (!confirm(`Reset Week ${currentWeek}?`)) return;
   DAYS.forEach((day, di) => {
-    day.exercises.forEach((_, ei) => delete state[`${currentWeek}_${di}_${ei}`]);
+    const exercises = day.sections.filter(s => s.name);
+    exercises.forEach((_, ei) => delete state[`${currentWeek}_${di}_${ei}`]);
   });
   saveState();
   render();
